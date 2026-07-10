@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>FDR & DPS Return Calculator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,6 +22,7 @@
     --green:#3B6D11;
   }
   *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
   body{
     margin:0;
     background:var(--navy);
@@ -28,11 +30,16 @@
     color:var(--ink);
     padding:32px 16px;
   }
+  @media (max-width:600px){
+    body{padding:16px 10px;}
+  }
   .wrap{max-width:960px;margin:0 auto;}
   .masthead{
     display:flex;
     justify-content:space-between;
     align-items:flex-end;
+    flex-wrap:wrap;
+    gap:10px;
     padding:0 8px 18px;
     border-bottom:1px solid rgba(247,242,231,0.18);
     margin-bottom:22px;
@@ -44,6 +51,10 @@
     color:var(--paper);
     margin:0;
     letter-spacing:0.2px;
+  }
+  @media (max-width:600px){
+    .masthead h1{font-size:21px;}
+    .masthead{padding:0 4px 14px;margin-bottom:16px;}
   }
   .masthead p{
     font-size:12.5px;
@@ -70,13 +81,17 @@
     grid-template-columns: 340px 1fr;
   }
   @media (max-width:720px){
-    .book{grid-template-columns:1fr;}
+    .book{grid-template-columns:1fr;border-radius:4px;}
   }
   .cover{
     background:var(--navy-2);
     padding:28px 26px 30px;
     color:var(--paper);
     border-right:1px solid rgba(0,0,0,0.25);
+    min-width:0;
+  }
+  @media (max-width:600px){
+    .cover{padding:20px 16px 24px;border-right:none;border-bottom:1px solid rgba(0,0,0,0.25);}
   }
   .cover h2{
     font-family:'Source Serif 4',serif;
@@ -139,7 +154,7 @@
     border:1px solid rgba(247,242,231,0.2);
     color:var(--paper);
     font-family:'IBM Plex Mono',monospace;
-    font-size:15px;
+    font-size:16px;
     padding:9px 34px 9px 10px;
     border-radius:4px;
     outline:none;
@@ -194,6 +209,7 @@
     margin-bottom:10px;
     gap:10px;
   }
+  .switchrow > div{flex:1;min-width:0;}
   .switchrow .switch-label{
     font-size:12px;
     color:var(--paper);
@@ -231,14 +247,16 @@
     align-items:center;
     gap:8px;
     margin:2px 0 14px;
+    flex-wrap:wrap;
   }
   .taxrate-row input[type="number"]{
     width:64px;
+    flex-shrink:0;
     background:rgba(247,242,231,0.06);
     border:1px solid rgba(247,242,231,0.2);
     color:var(--paper);
     font-family:'IBM Plex Mono',monospace;
-    font-size:13px;
+    font-size:16px;
     padding:6px 8px;
     border-radius:4px;
     outline:none;
@@ -248,9 +266,11 @@
     display:flex;
     gap:10px;
     margin-bottom:22px;
+    flex-wrap:wrap;
   }
   .deduct-row .chip{
     flex:1;
+    min-width:140px;
     background:var(--paper-2);
     border:1px solid var(--line);
     border-radius:5px;
@@ -270,7 +290,10 @@
     font-weight:500;
   }
 
-  .ledger{padding:26px 30px 30px;}
+  .ledger{padding:26px 30px 30px;min-width:0;}
+  @media (max-width:600px){
+    .ledger{padding:20px 16px 24px;}
+  }
   .summary-grid{
     display:grid;
     grid-template-columns:repeat(3,1fr);
@@ -281,9 +304,14 @@
     overflow:hidden;
     margin-bottom:22px;
   }
+  @media (max-width:480px){
+    .summary-grid{grid-template-columns:1fr 1fr;}
+    .summary-grid .cell.hero{grid-column:1 / -1;}
+  }
   .summary-grid .cell{
     background:var(--paper-2);
     padding:14px 16px;
+    min-width:0;
   }
   .summary-grid .cell .lbl{
     font-size:10.5px;
@@ -291,12 +319,18 @@
     letter-spacing:0.6px;
     color:var(--ink-soft);
     margin-bottom:6px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
   }
   .summary-grid .cell .val{
     font-family:'IBM Plex Mono',monospace;
     font-size:19px;
     font-weight:500;
     color:var(--ink);
+  }
+  @media (max-width:480px){
+    .summary-grid .cell .val{font-size:16px;}
   }
   .summary-grid .cell.hero{
     background:var(--navy);
@@ -309,6 +343,7 @@
     align-items:center;
     gap:14px;
     margin-bottom:20px;
+    flex-wrap:wrap;
   }
   .seal{
     width:64px;height:64px;border-radius:50%;
@@ -334,10 +369,12 @@
     font-size:12.5px;
     color:var(--ink-soft);
     line-height:1.5;
+    flex:1;
+    min-width:200px;
   }
   .stampline .cap b{color:var(--ink);}
 
-  table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  table{width:100%;border-collapse:collapse;min-width:460px;}
   thead th{
     text-align:right;
     font-size:10.5px;
@@ -347,21 +384,23 @@
     font-weight:500;
     padding:0 4px 8px;
     border-bottom:1px solid var(--line);
+    white-space:nowrap;
   }
   thead th:first-child, tbody td:first-child{text-align:left;}
   tbody td{
     text-align:right;
     font-family:'IBM Plex Mono',monospace;
     font-size:12.5px;
-    padding:8px 4px;
+    padding:8px 6px;
     border-bottom:1px dashed var(--line);
     color:var(--ink);
+    white-space:nowrap;
   }
   tbody tr:last-child td{
     border-bottom:1px solid var(--line);
     font-weight:600;
   }
-  .tbl-wrap{max-height:340px;overflow-y:auto;border-radius:4px;}
+  .tbl-wrap{max-height:340px;overflow-y:auto;overflow-x:auto;border-radius:4px;-webkit-overflow-scrolling:touch;}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
 </style>
 </head>
