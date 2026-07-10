@@ -296,13 +296,13 @@
   }
   .summary-grid{
     display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(4,1fr);
     gap:1px;
     background:var(--line);
     border:1px solid var(--line);
     border-radius:5px;
     overflow:hidden;
-    margin-bottom:22px;
+    margin-bottom:10px;
   }
   @media (max-width:480px){
     .summary-grid{grid-template-columns:1fr 1fr;}
@@ -337,6 +337,12 @@
   }
   .summary-grid .cell.hero .lbl{color:rgba(247,242,231,0.5);}
   .summary-grid .cell.hero .val{color:var(--brass);font-size:22px;}
+  .grid-caption{
+    font-size:11px;
+    color:var(--ink-soft);
+    margin:0 0 20px;
+    line-height:1.5;
+  }
 
   .stampline{
     display:flex;
@@ -506,11 +512,16 @@
           <div class="lbl">Gross profit</div>
           <div class="val" id="totalProfit">৳0</div>
         </div>
+        <div class="cell">
+          <div class="lbl" id="monthlyLabel">Est. return / month</div>
+          <div class="val" id="monthlyReturn">৳0</div>
+        </div>
         <div class="cell hero">
           <div class="lbl">You receive net</div>
           <div class="val" id="totalReturn">৳0</div>
         </div>
       </div>
+      <p class="grid-caption" id="monthlyCaption"></p>
 
       <div class="deduct-row" id="deductRow">
         <div class="chip">
@@ -707,6 +718,22 @@ function calculate(){
   document.getElementById('taxDeducted').textContent = fmt(totalTax);
   document.getElementById('exciseDeducted').textContent = fmt(totalExcise);
   document.getElementById('sealYears').textContent = years + (years===1?' yr':' yrs');
+
+  const netProfit = closingBalance - totalInvested;
+  const avgMonthly = netProfit / (years*12);
+  document.getElementById('monthlyReturn').textContent = fmt(avgMonthly);
+  const monthlyLabel = document.getElementById('monthlyLabel');
+  const monthlyCaption = document.getElementById('monthlyCaption');
+  if(isCompound){
+    monthlyLabel.textContent = 'Return / month (avg)';
+    monthlyCaption.textContent = 'Nothing is actually paid out monthly here — profit reinvests. This is the net profit spread evenly across the tenure, just to show what it works out to per month.';
+  } else if(isFDR){
+    monthlyLabel.textContent = 'Monthly payout';
+    monthlyCaption.textContent = 'Since this FDR pays interest out rather than reinvesting it, this is the steady amount you can expect roughly every month after deductions.';
+  } else {
+    monthlyLabel.textContent = 'Monthly payout (avg)';
+    monthlyCaption.textContent = 'DPS profit payouts grow as your deposits build up, so the real monthly amount starts lower than this and rises over the tenure — this is the average across the whole period.';
+  }
 
   const cap = document.getElementById('capLine');
   if(isFDR && isCompound){
