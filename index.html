@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>FDR & DPS Return Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16283A;
+    --navy-2:#1F3448;
+    --paper:#F7F2E7;
+    --paper-2:#FBF8F1;
+    --ink:#241F17;
+    --ink-soft:#5B5548;
+    --brass:#B8862E;
+    --brass-deep:#8C6520;
+    --terra:#8B4B3B;
+    --terra-deep:#6B3A2D;
+    --line:#D9D0BC;
+    --green:#3B6D11;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--navy);
+    font-family:'Inter',sans-serif;
+    color:var(--ink);
+    padding:32px 16px;
+  }
+  .wrap{max-width:960px;margin:0 auto;}
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    padding:0 8px 18px;
+    border-bottom:1px solid rgba(247,242,231,0.18);
+    margin-bottom:22px;
+  }
+  .masthead h1{
+    font-family:'Source Serif 4',serif;
+    font-weight:600;
+    font-size:26px;
+    color:var(--paper);
+    margin:0;
+    letter-spacing:0.2px;
+  }
+  .masthead p{
+    font-size:12.5px;
+    color:rgba(247,242,231,0.55);
+    margin:4px 0 0;
+    letter-spacing:0.4px;
+  }
+  .masthead .stamp-mini{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:rgba(247,242,231,0.55);
+    border:1px solid rgba(247,242,231,0.3);
+    padding:5px 10px;
+    border-radius:3px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+  .book{
+    background:var(--paper);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 12px 32px rgba(0,0,0,0.35);
+    display:grid;
+    grid-template-columns: 340px 1fr;
+  }
+  @media (max-width:720px){
+    .book{grid-template-columns:1fr;}
+  }
+  .cover{
+    background:var(--navy-2);
+    padding:28px 26px 30px;
+    color:var(--paper);
+    border-right:1px solid rgba(0,0,0,0.25);
+  }
+  .cover h2{
+    font-family:'Source Serif 4',serif;
+    font-size:15px;
+    font-weight:600;
+    margin:0 0 4px;
+    color:var(--paper);
+  }
+  .cover .sub{
+    font-size:11.5px;
+    color:rgba(247,242,231,0.5);
+    margin:0 0 20px;
+  }
+  .seg{
+    display:flex;
+    background:rgba(0,0,0,0.25);
+    border-radius:5px;
+    padding:3px;
+    margin-bottom:18px;
+  }
+  .seg button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:rgba(247,242,231,0.6);
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    font-weight:500;
+    padding:8px 6px;
+    border-radius:4px;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease;
+  }
+  .seg button.active{
+    background:var(--brass);
+    color:#241F17;
+  }
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:rgba(247,242,231,0.5);
+    margin-bottom:6px;
+  }
+  .field .row{position:relative;}
+  .field .unit{
+    position:absolute;
+    right:10px;
+    top:50%;
+    transform:translateY(-50%);
+    font-size:12.5px;
+    color:rgba(247,242,231,0.45);
+    pointer-events:none;
+  }
+  .field input[type="number"]{
+    width:100%;
+    background:rgba(247,242,231,0.06);
+    border:1px solid rgba(247,242,231,0.2);
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:15px;
+    padding:9px 34px 9px 10px;
+    border-radius:4px;
+    outline:none;
+  }
+  .field input[type="number"]:focus{
+    border-color:var(--brass);
+  }
+  .toggle2{
+    display:flex;
+    gap:8px;
+  }
+  .toggle2 button{
+    flex:1;
+    border:1px solid rgba(247,242,231,0.22);
+    background:transparent;
+    color:rgba(247,242,231,0.65);
+    font-size:11.5px;
+    font-weight:500;
+    padding:9px 6px;
+    border-radius:4px;
+    cursor:pointer;
+    line-height:1.3;
+  }
+  .toggle2 button.active.profit{
+    background:rgba(184,134,46,0.18);
+    border-color:var(--brass);
+    color:var(--paper);
+  }
+  .toggle2 button.active.noprofit{
+    background:rgba(139,75,59,0.22);
+    border-color:var(--terra);
+    color:var(--paper);
+  }
+  .note{
+    font-size:10.5px;
+    line-height:1.5;
+    color:rgba(247,242,231,0.4);
+    margin-top:18px;
+    border-top:1px solid rgba(247,242,231,0.12);
+    padding-top:14px;
+  }
+  .divider{
+    border-top:1px solid rgba(247,242,231,0.14);
+    margin:4px 0 16px;
+    padding-top:16px;
+  }
+  .divider h2{margin-bottom:2px;}
+  .switchrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+    gap:10px;
+  }
+  .switchrow .switch-label{
+    font-size:12px;
+    color:var(--paper);
+    font-weight:500;
+  }
+  .switchrow .switch-sub{
+    display:block;
+    font-size:10px;
+    font-weight:400;
+    color:rgba(247,242,231,0.45);
+    margin-top:2px;
+  }
+  .swtoggle{
+    width:36px;height:20px;
+    border-radius:10px;
+    border:1px solid rgba(247,242,231,0.25);
+    background:rgba(0,0,0,0.25);
+    position:relative;
+    cursor:pointer;
+    flex-shrink:0;
+    padding:0;
+  }
+  .swtoggle .knob{
+    position:absolute;
+    top:1px;left:1px;
+    width:16px;height:16px;
+    border-radius:50%;
+    background:rgba(247,242,231,0.5);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .swtoggle.on{border-color:var(--brass);background:rgba(184,134,46,0.2);}
+  .swtoggle.on .knob{transform:translateX(16px);background:var(--brass);}
+  .taxrate-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin:2px 0 14px;
+  }
+  .taxrate-row input[type="number"]{
+    width:64px;
+    background:rgba(247,242,231,0.06);
+    border:1px solid rgba(247,242,231,0.2);
+    color:var(--paper);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    padding:6px 8px;
+    border-radius:4px;
+    outline:none;
+  }
+  .taxrate-row span{font-size:11px;color:rgba(247,242,231,0.5);}
+  .deduct-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+  }
+  .deduct-row .chip{
+    flex:1;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:5px;
+    padding:10px 14px;
+  }
+  .deduct-row .chip .lbl{
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .deduct-row .chip .val{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14.5px;
+    color:var(--terra-deep);
+    font-weight:500;
+  }
+
+  .ledger{padding:26px 30px 30px;}
+  .summary-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+    border-radius:5px;
+    overflow:hidden;
+    margin-bottom:22px;
+  }
+  .summary-grid .cell{
+    background:var(--paper-2);
+    padding:14px 16px;
+  }
+  .summary-grid .cell .lbl{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .summary-grid .cell .val{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:19px;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .summary-grid .cell.hero{
+    background:var(--navy);
+  }
+  .summary-grid .cell.hero .lbl{color:rgba(247,242,231,0.5);}
+  .summary-grid .cell.hero .val{color:var(--brass);font-size:22px;}
+
+  .stampline{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:20px;
+  }
+  .seal{
+    width:64px;height:64px;border-radius:50%;
+    border:2px solid var(--terra);
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    transform:rotate(-8deg);
+    font-family:'Source Serif 4',serif;
+  }
+  .seal.profit{border-color:var(--brass);}
+  .seal .in{
+    text-align:center;
+    color:var(--terra);
+    font-size:9px;
+    line-height:1.15;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+  }
+  .seal.profit .in{color:var(--brass-deep);}
+  .stampline .cap{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  .stampline .cap b{color:var(--ink);}
+
+  table{width:100%;border-collapse:collapse;table-layout:fixed;}
+  thead th{
+    text-align:right;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.4px;
+    color:var(--ink-soft);
+    font-weight:500;
+    padding:0 4px 8px;
+    border-bottom:1px solid var(--line);
+  }
+  thead th:first-child, tbody td:first-child{text-align:left;}
+  tbody td{
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    padding:8px 4px;
+    border-bottom:1px dashed var(--line);
+    color:var(--ink);
+  }
+  tbody tr:last-child td{
+    border-bottom:1px solid var(--line);
+    font-weight:600;
+  }
+  .tbl-wrap{max-height:340px;overflow-y:auto;border-radius:4px;}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="masthead">
+    <div>
+      <h1>FDR & DPS return calculator</h1>
+      <p>Fixed deposit and recurring deposit maturity estimator</p>
+    </div>
+    <div class="stamp-mini">Est. only</div>
+  </div>
+
+  <div class="book">
+    <div class="cover">
+      <h2 class="sr-only">Investment inputs</h2>
+      <h2>Deposit type</h2>
+      <p class="sub">Choose how you're investing</p>
+      <div class="seg" id="typeSeg">
+        <button data-type="FDR" class="active">FDR<br><span style="font-weight:400;opacity:0.7">lump sum</span></button>
+        <button data-type="DPS">DPS<br><span style="font-weight:400;opacity:0.7">monthly</span></button>
+      </div>
+
+      <div class="field">
+        <label id="amountLabel">Investment amount</label>
+        <div class="row">
+          <input type="number" id="amount" value="100000" min="0" step="1000">
+          <span class="unit">৳</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Annual interest rate</label>
+        <div class="row">
+          <input type="number" id="rate" value="8" min="0" max="30" step="0.1">
+          <span class="unit">%</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tenure</label>
+        <div class="row">
+          <input type="number" id="years" value="5" min="1" max="30" step="1">
+          <span class="unit">yrs</span>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:6px;">
+        <label>Profit handling</label>
+        <div class="toggle2" id="modeSeg">
+          <button data-mode="compound" class="active profit">Auto-renew<br><span style="font-weight:400">with profit</span></button>
+          <button data-mode="simple" class="noprofit">Payout<br><span style="font-weight:400">without profit</span></button>
+        </div>
+      </div>
+
+      <div class="note" id="modeNote"></div>
+
+      <div class="divider">
+        <h2>Deductions</h2>
+        <p class="sub">Bangladesh source tax & excise duty</p>
+
+        <div class="switchrow">
+          <div>
+            <span class="switch-label">Source tax on profit</span>
+            <span class="switch-sub">AIT deducted at source, individual TIN rate</span>
+          </div>
+          <button class="swtoggle on" id="taxToggle" aria-label="Toggle source tax"><span class="knob"></span></button>
+        </div>
+        <div class="taxrate-row" id="taxRateRow">
+          <input type="number" id="taxRate" value="10" min="0" max="30" step="0.5">
+          <span>% of profit, deducted each period</span>
+        </div>
+
+        <div class="switchrow">
+          <div>
+            <span class="switch-label">Bank excise duty</span>
+            <span class="switch-sub">Annual flat fee by balance slab</span>
+          </div>
+          <button class="swtoggle on" id="exciseToggle" aria-label="Toggle excise duty"><span class="knob"></span></button>
+        </div>
+      </div>
+
+      <div class="note" id="taxNote"></div>
+    </div>
+
+    <div class="ledger">
+      <h2 class="sr-only">Calculated return</h2>
+
+      <div class="stampline">
+        <div class="seal profit" id="sealBox">
+          <div class="in">Matures<br><span id="sealYears">5 yr</span></div>
+        </div>
+        <div class="cap" id="capLine"></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="cell">
+          <div class="lbl">Total invested</div>
+          <div class="val" id="totalInvested">৳0</div>
+        </div>
+        <div class="cell">
+          <div class="lbl">Gross profit</div>
+          <div class="val" id="totalProfit">৳0</div>
+        </div>
+        <div class="cell hero">
+          <div class="lbl">You receive net</div>
+          <div class="val" id="totalReturn">৳0</div>
+        </div>
+      </div>
+
+      <div class="deduct-row" id="deductRow">
+        <div class="chip">
+          <div class="lbl">Source tax deducted</div>
+          <div class="val" id="taxDeducted">৳0</div>
+        </div>
+        <div class="chip">
+          <div class="lbl">Excise duty deducted</div>
+          <div class="val" id="exciseDeducted">৳0</div>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Deposited</th>
+              <th>Profit net</th>
+              <th>Excise</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function fmt(n){
+  n = Math.round(n);
+  return '৳' + n.toLocaleString('en-IN');
+}
+
+let state = { type:'FDR', mode:'compound', tax:true, excise:true };
+
+document.getElementById('typeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  state.type = b.dataset.type;
+  document.querySelectorAll('#typeSeg button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('amountLabel').textContent = state.type === 'FDR' ? 'Investment amount (one-time)' : 'Monthly deposit amount';
+  calculate();
+});
+
+document.getElementById('modeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  state.mode = b.dataset.mode;
+  document.querySelectorAll('#modeSeg button').forEach(x=>{
+    x.classList.remove('active');
+  });
+  b.classList.add('active');
+  calculate();
+});
+
+document.getElementById('taxToggle').addEventListener('click', e=>{
+  state.tax = !state.tax;
+  e.currentTarget.classList.toggle('on', state.tax);
+  document.getElementById('taxRateRow').style.display = state.tax ? 'flex' : 'none';
+  calculate();
+});
+
+document.getElementById('exciseToggle').addEventListener('click', e=>{
+  state.excise = !state.excise;
+  e.currentTarget.classList.toggle('on', state.excise);
+  calculate();
+});
+
+['amount','rate','years','taxRate'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+function exciseDuty(balance){
+  if(balance <= 400000) return 0;
+  if(balance <= 500000) return 150;
+  if(balance <= 1000000) return 500;
+  if(balance <= 5000000) return 3000;
+  if(balance <= 10000000) return 5000;
+  if(balance <= 50000000) return 15000;
+  return 50000;
+}
+
+function calculate(){
+  const amount = parseFloat(document.getElementById('amount').value) || 0;
+  const rate = (parseFloat(document.getElementById('rate').value) || 0) / 100;
+  const years = Math.max(1, parseInt(document.getElementById('years').value) || 1);
+  const isFDR = state.type === 'FDR';
+  const isCompound = state.mode === 'compound';
+  const taxRate = state.tax ? (parseFloat(document.getElementById('taxRate').value) || 0) / 100 : 0;
+  const exciseOn = state.excise;
+
+  const seal = document.getElementById('sealBox');
+  seal.classList.toggle('profit', isCompound);
+
+  let rows = [];
+  let totalInvested = 0;
+  let grossProfit = 0;
+  let totalTax = 0;
+  let totalExcise = 0;
+  let closingBalance = 0;
+
+  if(isFDR){
+    totalInvested = amount;
+    if(isCompound){
+      let principal = amount;
+      for(let y=1;y<=years;y++){
+        const gross = principal * rate;
+        const tax = gross * taxRate;
+        const net = gross - tax;
+        principal += net;
+        const excise = exciseOn ? exciseDuty(principal) : 0;
+        principal -= excise;
+        grossProfit += gross;
+        totalTax += tax;
+        totalExcise += excise;
+        rows.push([y, y===1?fmt(amount):'—', fmt(net), excise?fmt(excise):'—', fmt(principal)]);
+      }
+      closingBalance = principal;
+    } else {
+      let withdrawn = 0;
+      for(let y=1;y<=years;y++){
+        const gross = amount * rate;
+        const tax = gross * taxRate;
+        const excise = exciseOn ? exciseDuty(amount) : 0;
+        const payout = gross - tax - excise;
+        withdrawn += payout;
+        grossProfit += gross;
+        totalTax += tax;
+        totalExcise += excise;
+        rows.push([y, y===1?fmt(amount):'—', fmt(payout)+' (out)', excise?fmt(excise):'—', fmt(amount)]);
+      }
+      closingBalance = amount + withdrawn;
+    }
+  } else {
+    const monthlyRate = rate/12;
+    if(isCompound){
+      let balance = 0;
+      let cumulativeDeposit = 0;
+      for(let y=1;y<=years;y++){
+        let yearDeposit = 0;
+        let yearGross = 0;
+        let yearTax = 0;
+        for(let m=0;m<12;m++){
+          yearDeposit += amount;
+          cumulativeDeposit += amount;
+          balance += amount;
+          const gross = balance * monthlyRate;
+          const tax = gross * taxRate;
+          balance += (gross - tax);
+          yearGross += gross;
+          yearTax += tax;
+        }
+        const excise = exciseOn ? exciseDuty(balance) : 0;
+        balance -= excise;
+        grossProfit += yearGross;
+        totalTax += yearTax;
+        totalExcise += excise;
+        rows.push([y, fmt(yearDeposit), fmt(yearGross-yearTax), excise?fmt(excise):'—', fmt(balance)]);
+      }
+      totalInvested = cumulativeDeposit;
+      closingBalance = balance;
+    } else {
+      let cumulativeDeposit = 0;
+      let cumulativeNet = 0;
+      for(let y=1;y<=years;y++){
+        let yearDeposit = 0;
+        let yearGross = 0;
+        for(let m=0;m<12;m++){
+          yearDeposit += amount;
+          cumulativeDeposit += amount;
+          yearGross += cumulativeDeposit * monthlyRate;
+        }
+        const tax = yearGross * taxRate;
+        const excise = exciseOn ? exciseDuty(cumulativeDeposit) : 0;
+        const payout = yearGross - tax - excise;
+        cumulativeNet += payout;
+        grossProfit += yearGross;
+        totalTax += tax;
+        totalExcise += excise;
+        rows.push([y, fmt(yearDeposit), fmt(payout)+' (out)', excise?fmt(excise):'—', fmt(cumulativeDeposit)]);
+      }
+      totalInvested = cumulativeDeposit;
+      closingBalance = cumulativeDeposit + cumulativeNet;
+    }
+  }
+
+  document.getElementById('totalInvested').textContent = fmt(totalInvested);
+  document.getElementById('totalProfit').textContent = fmt(grossProfit);
+  document.getElementById('totalReturn').textContent = fmt(closingBalance);
+  document.getElementById('taxDeducted').textContent = fmt(totalTax);
+  document.getElementById('exciseDeducted').textContent = fmt(totalExcise);
+  document.getElementById('sealYears').textContent = years + (years===1?' yr':' yrs');
+
+  const cap = document.getElementById('capLine');
+  if(isFDR && isCompound){
+    cap.innerHTML = `Fixed deposit of <b>${fmt(amount)}</b> compounding yearly at <b>${(rate*100).toFixed(1)}%</b>, profit reinvested each year.`;
+  } else if(isFDR && !isCompound){
+    cap.innerHTML = `Fixed deposit of <b>${fmt(amount)}</b> at <b>${(rate*100).toFixed(1)}%</b>, interest paid out yearly, principal stays flat.`;
+  } else if(!isFDR && isCompound){
+    cap.innerHTML = `Monthly deposit of <b>${fmt(amount)}</b> at <b>${(rate*100).toFixed(1)}%</b>, interest compounds monthly and reinvests.`;
+  } else {
+    cap.innerHTML = `Monthly deposit of <b>${fmt(amount)}</b> at <b>${(rate*100).toFixed(1)}%</b>, interest calculated simply and paid out, not reinvested.`;
+  }
+
+  const note = document.getElementById('modeNote');
+  note.textContent = isCompound
+    ? 'Auto-renew: profit is added back to the principal each period, so you earn interest on interest.'
+    : 'Payout: profit is withdrawn as it\'s earned. Your original deposit doesn\'t grow, so total return is lower than auto-renew.';
+
+  const taxNote = document.getElementById('taxNote');
+  taxNote.innerHTML = 'Estimates only, based on the FY2026-27 budget: 10% source tax (AIT) is the standard rate for individual TIN holders on FDR/DPS profit (non-TIN holders and companies face different rates). Excise duty is an annual flat fee per account based on balance slabs (nil up to ৳4,00,000, rising to ৳50,000 above ৳5 crore). Actual rates are set by NBR each year and can change — confirm with your bank before relying on these figures.';
+
+  const tbody = document.getElementById('tblBody');
+  tbody.innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+}
+
+calculate();
+</script>
+</body>
+</html>
